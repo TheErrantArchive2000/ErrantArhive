@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Errant Archive</title>
+<meta name="description" content="Herein lie the fragments of a restless soul.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   THE ERRANT ARCHIVE: styles
+   Dark (default) and parchment (light) themes
+   ========================================================== */
+:root{
+  --bg:#14100c; --bg2:#1d1712; --paper:#2b2319; --ink:#ead9bb; --muted:#a8937a;
+  --accent:#d8a55c; --sage:#8ea389; --rust:#b5604f; --line:#4b3c2b;
+  --glow:rgba(233,170,90,.16); --shadow:0 10px 30px rgba(0,0,0,.45); --grain:.12;
+}
+[data-theme="light"]{
+  --bg:#eadcbc; --bg2:#f1e6cc; --paper:#f7efdc; --ink:#3a2a18; --muted:#7a6244;
+  --accent:#9b5d24; --sage:#6f8a6b; --rust:#a24f3d; --line:#cdb68b;
+  --glow:rgba(255,200,120,.35); --shadow:0 8px 22px rgba(90,60,25,.22); --grain:.22;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; overflow-x:hidden; position:relative;
+  background:var(--bg); color:var(--ink);
+  font-family:"Courier Prime","Courier New",monospace; font-size:1.02rem; line-height:1.75;
+  transition:background .5s ease,color .5s ease;
+}
+/* Paper grain over the whole page */
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:var(--grain);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* Candle-flicker glow */
+.candle{
+  position:fixed; inset:-20%; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 15% 5%,var(--glow),transparent 55%),
+    radial-gradient(ellipse at 90% 95%,var(--glow),transparent 50%);
+  animation:flicker 6s infinite ease-in-out;
+}
+@keyframes flicker{
+  0%,100%{opacity:.85} 18%{opacity:1} 37%{opacity:.8} 56%{opacity:.95} 78%{opacity:.82}
+}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fade{animation:rise .8s ease both}
+@media (prefers-reduced-motion:reduce){.candle,.fade{animation:none}}
+
+a{color:var(--accent)}
+main#app{position:relative;z-index:1;width:min(1100px,92vw);margin:0 auto;padding:2rem 0 3rem}
+
+/* ---------- Header and footer ---------- */
+header.site{
+  position:sticky; top:0; z-index:10;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(6px); border-bottom:1px solid var(--line);
+}
+.nav{
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.6rem 1rem;
+  width:min(1100px,92vw); margin:0 auto; padding:.9rem 0;
+}
+.brand{font-family:"Special Elite",monospace; font-size:1.15rem; color:var(--ink); text-decoration:none}
+.links{display:flex; flex-wrap:wrap; align-items:center; gap:1rem}
+.links a{color:var(--muted); text-decoration:none; font-size:.95rem}
+.links a:hover{color:var(--accent)}
+.site-foot{
+  position:relative; z-index:1; text-align:center; color:var(--muted); font-size:.9rem;
+  padding:2rem 1rem 3rem; border-top:1px solid var(--line);
+}
+.site-foot a{color:var(--muted)}
+
+/* ---------- Buttons ---------- */
+.toggle,.btn{
+  font:inherit; font-size:.85rem; background:transparent; color:var(--accent);
+  border:1px solid var(--accent); padding:.35rem .8rem; cursor:pointer; border-radius:2px;
+}
+.btn:hover,.toggle:hover{background:var(--glow)}
+.btn.solid{background:var(--accent); color:var(--bg)}
+
+/* ---------- Type ---------- */
+h1,h2,h3{font-family:"Special Elite",monospace; font-weight:400; line-height:1.25; margin:.4rem 0}
+h1{font-size:clamp(1.9rem,4.6vw,2.9rem)}
+h2{font-size:1.4rem}
+h3{font-size:1.1rem}
+.accent{font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:1.3rem; color:var(--muted); margin:.2rem 0}
+.eyebrow{font-family:"Special Elite",monospace; letter-spacing:.2em; text-transform:uppercase; font-size:.78rem; color:var(--accent); margin:0}
+.count{font-size:.85rem; color:var(--sage)}
+.empty{color:var(--muted); font-style:italic}
+.section-title{margin:2.8rem 0 1rem; padding-bottom:.4rem; border-bottom:1px dashed var(--line)}
+.back{display:inline-block; margin-bottom:1rem; color:var(--muted); text-decoration:none}
+.back:hover{color:var(--accent)}
+
+/* ---------- Paper cards ---------- */
+.paper{
+  background:linear-gradient(160deg,var(--paper),var(--bg2));
+  border:1px solid var(--line); box-shadow:var(--shadow); position:relative;
+}
+.card{padding:clamp(1.2rem,4vw,2.2rem)}
+.hero{
+  text-align:center; padding:clamp(2.5rem,7vw,5rem) 1.2rem;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 40%,transparent),var(--bg)),
+             url("assets/hero.jpg") center/cover no-repeat, var(--bg2);
+}
+.hero h1{margin:.5rem 0}
+
+/* ---------- Search ---------- */
+.search{
+  width:100%; font:inherit; padding:.7rem .9rem; margin-top:1.2rem;
+  background:var(--bg2); color:var(--ink); border:1px solid var(--line);
+}
+.search:focus{outline:1px solid var(--accent)}
+
+/* ---------- Room cards ---------- */
+.rooms{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1.3rem; margin-top:1.5rem}
+.room{display:block; padding:1.3rem 1.2rem; text-decoration:none; color:var(--ink); transition:transform .25s,box-shadow .25s}
+.room:hover{transform:translateY(-3px) rotate(-.3deg)}
+.room::after{content:""; position:absolute; inset:6px; border:1px dashed var(--line); pointer-events:none}
+.room h3{color:var(--ink)}
+.room .accent{font-size:1.1rem}
+
+/* ---------- Lists ---------- */
+.list{list-style:none; padding:0; margin:0}
+.list li{border-bottom:1px dotted var(--line); padding:.8rem 0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.6rem}
+.list a{text-decoration:none; color:var(--ink); font-size:1.1rem}
+.list a:hover{color:var(--accent)}
+
+/* ---------- Post body (Markdown rendering) ---------- */
+.post{padding:clamp(1.4rem,4vw,2.6rem)}
+.post-body p{margin:.9rem 0}
+.post-body h2,.post-body h3{margin-top:1.8rem}
+.post-body blockquote{
+  margin:1rem 0; padding:.4rem 1rem; border-left:3px solid var(--sage);
+  font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:1.25rem; color:var(--muted);
+}
+.post-body hr{border:0; border-top:1px dashed var(--line); margin:2rem 0}
+.post-body img{display:block; max-width:100%; margin:1rem auto; border:6px solid var(--paper); box-shadow:var(--shadow)}
+.post-body s{opacity:.7}
+.tag{
+  display:inline-block; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase;
+  padding:.08rem .5rem; border:1px solid; margin:0 .15rem; vertical-align:middle;
+}
+.tag-unfinished{color:var(--accent); border-color:var(--accent)}
+.tag-finished{color:var(--sage); border-color:var(--sage)}
+.tag-failed{color:var(--rust); border-color:var(--rust)}
+.photo-slot{
+  display:block; margin:1rem 0; padding:2.5rem 1rem; text-align:center; font-style:italic;
+  color:var(--muted); background:var(--bg2); border:1px dashed var(--muted);
+}
+
+/* ---------- About ---------- */
+.about p{font-size:1.08rem; margin:1rem 0}
+
+/* ---------- Admin ---------- */
+.form{display:grid; gap:.9rem; margin-top:1rem}
+.form label{font-size:.85rem; color:var(--muted); display:grid; gap:.3rem}
+.field{
+  font:inherit; background:var(--bg2); color:var(--ink); border:1px solid var(--line);
+  padding:.6rem .75rem; width:100%;
+}
+.field:focus{outline:1px solid var(--accent)}
+textarea.field{min-height:300px; line-height:1.6; resize:vertical}
+.toolbar,.row{display:flex; flex-wrap:wrap; gap:.4rem; align-items:center}
+.preview{padding:1.2rem; min-height:120px; border:1px dashed var(--line); background:var(--bg2)}
+.msg{font-style:italic; color:var(--sage); min-height:1.5em; margin:.3rem 0}
+.msg.err{color:var(--rust)}
+.editor-list li{align-items:center}
+
+/* ---------- Small screens ---------- */
+@media (max-width:640px){
+  body{font-size:.98rem}
+  .links{gap:.7rem}
+  .rooms{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="candle" aria-hidden="true"></div>
+
+<header class="site">
+  <nav class="nav">
+    <a class="brand" href="#/">The Errant Archive</a>
+    <div class="links">
+      <a href="#/">Archive</a>
+      <a href="#/about">About</a>
+      <button class="toggle" id="themeBtn" type="button">Parchment</button>
+    </div>
+  </nav>
+</header>
+
+<main id="app"></main>
+
+<footer class="site-foot">
+  <p><a href="mailto:theerrantarchive@gmail.com">theerrantarchive@gmail.com</a></p>
+  <p><a href="#/admin">Keeper's Desk</a></p>
+</footer>
+
+<script>
+/* ==========================================================
+   THE ERRANT ARCHIVE: behaviour
+   ========================================================== */
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const API = 'https://api.github.com';
+
+/* GitHub username for the site */
+const GITHUB_OWNER = 'theerrantarchive';
+
+/* ----- The eight rooms ----- */
+const ROOMS = [
+  { id:'unsent-desk',     name:'The Unsent Desk',                     accent:'poems and letters never sent' },
+  { id:'morning-ledger',  name:'The Morning Ledger',                  accent:'notes, statements, and quotes, one a day' },
+  { id:'half-light',      name:'The Gallery of Half-Light',           accent:'photographs and artworks: finished, unfinished, failed' },
+  { id:'specimen-drawer', name:'The Specimen Drawer',                 accent:'reviews of scientific papers and the questions behind them' },
+  { id:'quiet-hands',     name:'The Room of Quiet Hands and Tongues', accent:'languages I am learning, with American Sign Language at its heart' },
+  { id:'quarrels',        name:'The Shelf of Quarrels',               accent:'books I argue with, quote, and remember' },
+  { id:'unlit-landings',  name:'The Unlit Landings',                  accent:'existential, philosophical, and religious questions' },
+  { id:'projection',      name:'The Projection and Resonance Room',   accent:'cinema, music, and the images that stay with me' }
+];
+
+const ABOUT_TEXT = "Herein lie the fragments of a restless soul: convictions and doubts, quiet devotions and silent rebellions. For what is man, if not a creature forever at odds with himself? These pages bear no testimony to wisdom, but rather to the ceaseless struggle of wondering. A little truth, a little folly, and much that remaineth unanswered. For the mind must wander, question, destroy, and create anew; lest it become a prisoner of its own certainties. One is never wholly made, but ever becoming.";
+
+let posts = [];
+
+/* ----- Helpers ----- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const roomById = id => ROOMS.find(r => r.id === id);
+const byNewest = (a, b) => (b.created || 0) - (a.created || 0);
+const postsIn = id => posts.filter(p => p.room === id).sort(byNewest);
+
+async function loadPosts(){
+  try{
+    const r = await fetch('content/posts.json?v=' + Date.now(), { cache:'no-store' });
+    if(!r.ok) return [];
+    const d = await r.json();
+    return Array.isArray(d) ? d : [];
+  }catch{ return []; }
+}
+
+/* ----- Markdown rendering (safe: all text is escaped first) -----
+   Supported:
+   # Heading         ## Subheading
+   **bold**  *italic*  ~~struck~~
+   [unfinished] [finished] [failed]
+   [photo coming: caption]
+   > quote          - list item        ---  (divider)
+   ![alt](assets/uploads/file.jpg)      [text](https://link)
+*/
+function safeSrc(src){ return /^(https?:\/\/|assets\/)/.test(src); }
+
+function inline(s){
+  s = esc(s);
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, src) =>
+    safeSrc(src) ? `<img src="${src}" alt="${alt}" loading="lazy">` : m);
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/\[photo coming:?\s*([^\]]*)\]/gi, (_, c) =>
+    `<span class="photo-slot">Photograph coming${c ? ': ' + c : ''}</span>`);
+  s = s.replace(/\[(unfinished|finished|failed)\]/gi, (_, t) =>
+    `<span class="tag tag-${t.toLowerCase()}">${t.toLowerCase()}</span>`);
+  s = s.replace(/~~(.+?)~~/g, '<s>$1</s>');
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  return s;
+}
+
+function render(md){
+  const lines = String(md || '').replace(/\r/g, '').split('\n');
+  let html = '', para = [], list = [], quote = [];
+  const flush = () => {
+    if(para.length){ html += `<p>${para.map(inline).join('<br>')}</p>`; para = []; }
+    if(list.length){ html += `<ul>${list.map(i => `<li>${inline(i)}</li>`).join('')}</ul>`; list = []; }
+    if(quote.length){ html += `<blockquote>${quote.map(inline).join('<br>')}</blockquote>`; quote = []; }
+  };
+  for(const raw of lines){
+    const l = raw.trimEnd();
+    if(!l.trim()){ flush(); continue; }
+    if(/^#\s/.test(l)){ flush(); html += `<h2>${inline(l.slice(2))}</h2>`; }
+    else if(/^##\s/.test(l)){ flush(); html += `<h3>${inline(l.slice(3))}</h3>`; }
+    else if(/^>\s?/.test(l)){ if(para.length || list.length) flush(); quote.push(l.replace(/^>\s?/, '')); }
+    else if(/^[-*]\s/.test(l)){ if(para.length || quote.length) flush(); list.push(l.replace(/^[-*]\s/, '')); }
+    else if(/^---+$/.test(l)){ flush(); html += '<hr>'; }
+    else { if(list.length || quote.length) flush(); para.push(l); }
+  }
+  flush();
+  return html;
+}
+
+function listHTML(items, showRoom = false){
+  return `<ul class="list">${items.map(p => {
+    const r = roomById(p.room);
+    return `<li><a href="#/post/${encodeURIComponent(p.id)}">${esc(p.title)}</a>` +
+      (showRoom && r ? `<span class="count">${esc(r.name)}</span>` : '') + `</li>`;
+  }).join('')}</ul>`;
+}
+
+/* ----- Theme ----- */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem('ea_theme', t);
+  $('#themeBtn').textContent = t === 'light' ? 'Dark' : 'Parchment';
+}
+
+/* ----- Pages ----- */
+function home(){
+  const latest = posts.slice().sort(byNewest).slice(0, 5);
+  return `
+  <section class="hero paper fade">
+    <p class="eyebrow">Herein lie the fragments</p>
+    <h1>The Errant Archive</h1>
+    <p class="accent">a restless soul, kept in eight rooms</p>
+    <input class="search" id="q" type="search" placeholder="search the archive..." autocomplete="off">
+  </section>
+  <div id="results"></div>
+  <h2 class="section-title">The Rooms</h2>
+  <div class="rooms">
+    ${ROOMS.map(r => {
+      const n = postsIn(r.id).length;
+      return `<a class="room paper fade" href="#/room/${r.id}">
+        <h3>${esc(r.name)}</h3>
+        <p class="accent">${esc(r.accent)}</p>
+        <p class="count">${n} fragment${n === 1 ? '' : 's'}</p>
+      </a>`;
+    }).join('')}
+  </div>
+  <h2 class="section-title">Latest Fragments</h2>
+  ${latest.length ? listHTML(latest, true) : '<p class="empty">Nothing has been placed in the archive yet.</p>'}`;
+}
+
+function bindHome(){
+  const q = $('#q');
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    const res = $('#results');
+    if(!v){ res.innerHTML = ''; return; }
+    const hits = posts.filter(p => (p.title + ' ' + p.body).toLowerCase().includes(v)).sort(byNewest);
+    res.innerHTML = `<h2 class="section-title">Search</h2>` +
+      (hits.length ? listHTML(hits, true) : `<p class="empty">No fragments match "${esc(v)}".</p>`);
+  });
+}
+
+function roomPage(id){
+  const r = roomById(id);
+  if(!r) return notFound();
+  const items = postsIn(id);
+  return `
+  <a class="back" href="#/">← Back to the archive</a>
+  <div class="fade">
+    <p class="eyebrow">Room</p>
+    <h1>${esc(r.name)}</h1>
+    <p class="accent">${esc(r.accent)}</p>
+  </div>
+  <h2 class="section-title">Fragments</h2>
+  ${items.length ? listHTML(items) : '<p class="empty">Nothing has been placed in this room yet.</p>'}`;
+}
+
+function postPage(id){
+  const p = posts.find(x => x.id === id);
+  if(!p) return notFound();
+  const r = roomById(p.room);
+  return `
+  <a class="back" href="#/room/${esc(p.room)}">← Back to ${esc(r ? r.name : 'the archive')}</a>
+  <article class="paper post fade">
+    <p class="eyebrow">${esc(r ? r.name : '')}</p>
+    <h1>${esc(p.title)}</h1>
+    <div class="post-body">${render(p.body)}</div>
+  </article>`;
+}
+
+function aboutPage(){
+  return `
+  <div class="fade about">
+    <p class="eyebrow">theerrantarchive</p>
+    <h1>About</h1>
+    <p>${esc(ABOUT_TEXT)}</p>
+    <p class="accent">Write to me: <a href="mailto:theerrantarchive@gmail.com">theerrantarchive@gmail.com</a></p>
+  </div>`;
+}
+
+function notFound(){
+  return `<p class="empty">This page could not be found. <a href="#/">Return to the archive</a>.</p>`;
+}
+
+/* ----- GitHub access (used only by the Keeper's Desk) ----- */
+function getAuth(){
+  try{ return JSON.parse(localStorage.getItem('ea_auth') || 'null'); }catch{ return null; }
+}
+
+/* Owner is always theerrantarchive. The repository name is read from the
+   page address (for example, /errant-archive/ gives "errant-archive"). */
+function repoGuess(){
+  const parts = location.pathname.split('/').filter(Boolean);
+  const host = location.hostname;
+  if(host === 'theerrantarchive.github.io' && parts.length === 0)
+    return { owner: GITHUB_OWNER, repo: 'theerrantarchive.github.io' };
+  return { owner: GITHUB_OWNER, repo: parts[0] || '' };
+}
+
+async function gh(auth, method, path, body){
+  const res = await fetch(`${API}/repos/${auth.owner}/${auth.repo}${path}`, {
+    method,
+    headers: {
+      'Authorization': `Bearer ${auth.token}`,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(body ? { 'Content-Type': 'application/json' } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if(res.status === 404 && method === 'GET') return null;
+  if(!res.ok){
+    let msg = '';
+    try{ msg = (await res.json()).message || ''; }catch{}
+    throw new Error(`GitHub returned ${res.status}${msg ? ': ' + msg : ''}. Check the repository name and that your token has Contents read and write access.`);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+function b64enc(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for(const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function b64dec(b64){
+  const bin = atob(b64.replace(/\n/g, ''));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+
+async function readPosts(auth){
+  const f = await gh(auth, 'GET', '/contents/content/posts.json');
+  return f ? JSON.parse(b64dec(f.content)) : [];
+}
+
+async function changePosts(auth, mutate, message){
+  const path = '/contents/content/posts.json';
+  const file = await gh(auth, 'GET', path);
+  const list = file ? JSON.parse(b64dec(file.content)) : [];
+  const next = mutate(list);
+  const body = { message, content: b64enc(JSON.stringify(next, null, 2)) };
+  if(file) body.sha = file.sha;
+  await gh(auth, 'PUT', path, body);
+  return next;
+}
+
+async function uploadImage(auth, file){
+  const clean = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+  const name = `${Date.now().toString(36)}-${clean}`;
+  const b64 = await new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result).split(',')[1]);
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+  await gh(auth, 'PUT', `/contents/assets/uploads/${name}`, { message: `Add image ${name}`, content: b64 });
+  return `assets/uploads/${name}`;
+}
+
+function slug(t){
+  return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'fragment';
+}
+
+function insertAtCursor(ta, text){
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
+  ta.focus();
+  const pos = s + text.length;
+  ta.setSelectionRange(pos, pos);
+  ta.dispatchEvent(new Event('input'));
+}
+
+/* ----- The Keeper's Desk (admin) ----- */
+function loginView(){
+  const g = repoGuess();
+  return `
+  <div class="card paper fade">
+    <p class="eyebrow">Keeper's Desk</p>
+    <h1>Enter the Desk</h1>
+    <p class="accent">Sign in with your GitHub details to write and publish.</p>
+    <div class="form">
+      <label>GitHub username <input class="field" id="a-owner" value="${esc(g.owner)}"></label>
+      <label>Repository name <input class="field" id="a-repo" value="${esc(g.repo)}"></label>
+      <label>Access token (kept only in this browser)
+        <input class="field" id="a-token" type="password" autocomplete="off"></label>
+      <div class="row"><button class="btn solid" id="a-login" type="button">Enter</button></div>
+      <p class="msg" id="a-msg"></p>
+    </div>
+  </div>`;
+}
+
+async function renderAdmin(){
+  const auth = getAuth();
+  if(!auth){
+    app.innerHTML = loginView();
+    $('#a-login').onclick = async () => {
+      const cand = {
+        owner: $('#a-owner').value.trim(),
+        repo: $('#a-repo').value.trim(),
+        token: $('#a-token').value.trim()
+      };
+      const msg = $('#a-msg');
+      if(!cand.owner || !cand.repo || !cand.token){
+        msg.textContent = 'Please fill in all three fields.'; msg.className = 'msg err'; return;
+      }
+      msg.className = 'msg'; msg.textContent = 'Checking your key...';
+      try{
+        const info = await gh(cand, 'GET', '');
+        if(!info) throw new Error('That repository was not found for this token.');
+        localStorage.setItem('ea_auth', JSON.stringify(cand));
+        renderAdmin();
+      }catch(err){
+        msg.className = 'msg err'; msg.textContent = err.message;
+      }
+    };
+    return;
+  }
+  editor(auth);
+}
+
+async function editor(auth){
+  app.innerHTML = `
+  <div class="card paper fade">
+    <p class="eyebrow">Keeper's Desk</p>
+    <h1>Write a fragment</h1>
+    <p class="count">Publishing to ${esc(auth.owner)}/${esc(auth.repo)} · <a href="#" id="signout">sign out</a></p>
+    <div class="form">
+      <label>Title <input class="field" id="e-title"></label>
+      <label>Room
+        <select class="field" id="e-room">
+          ${ROOMS.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}
+        </select>
+      </label>
+      <div class="toolbar">
+        <button class="btn" type="button" data-ins="# Heading">Heading</button>
+        <button class="btn" type="button" data-ins="> quote here">Quote</button>
+        <button class="btn" type="button" data-ins="~~struck text~~">Struck</button>
+        <button class="btn" type="button" data-ins="[unfinished]">Unfinished</button>
+        <button class="btn" type="button" data-ins="[finished]">Finished</button>
+        <button class="btn" type="button" data-ins="[failed]">Failed</button>
+        <button class="btn" type="button" data-ins="[photo coming: caption here]">Photo coming</button>
+        <button class="btn" type="button" id="e-upload">Upload image</button>
+        <input type="file" id="e-file" accept="image/*" hidden>
+      </div>
+      <label>Body (Markdown)
+        <textarea class="field" id="e-body"></textarea></label>
+      <div>
+        <p class="eyebrow">Preview</p>
+        <div class="preview post-body" id="e-prev"></div>
+      </div>
+      <div class="row">
+        <button class="btn solid" id="e-publish" type="button">Publish</button>
+        <button class="btn" id="e-new" type="button">New blank</button>
+      </div>
+      <p class="msg" id="e-msg"></p>
+    </div>
+  </div>
+  <div class="card paper fade" style="margin-top:1.5rem">
+    <p class="eyebrow">Fragments in the archive</p>
+    <ul class="list editor-list" id="e-list"><li class="empty">Loading...</li></ul>
+  </div>`;
+
+  let current = [];
+  let editingId = null;
+  const msg = (t, err = false) => { const m = $('#e-msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
+
+  $('#signout').onclick = e => { e.preventDefault(); localStorage.removeItem('ea_auth'); location.hash = '#/admin'; renderAdmin(); };
+
+  const body = $('#e-body');
+  body.addEventListener('input', () => { $('#e-prev').innerHTML = render(body.value); });
+
+  document.querySelectorAll('[data-ins]').forEach(b =>
+    b.addEventListener('click', () => insertAtCursor(body, b.dataset.ins)));
+
+  $('#e-upload').onclick = () => $('#e-file').click();
+  $('#e-file').onchange = async e => {
+    const f = e.target.files[0];
+    if(!f) return;
+    msg('Uploading image...');
+    try{
+      const url = await uploadImage(auth, f);
+      const alt = f.name.replace(/\.[^.]+$/, '').replace(/[\[\]()]/g, '');
+      insertAtCursor(body, `\n![${alt}](${url})\n`);
+      msg('Image added to the text. It appears on the live site after the next update.');
+    }catch(err){ msg(err.message, true); }
+    e.target.value = '';
+  };
+
+  const resetForm = () => {
+    editingId = null;
+    $('#e-title').value = ''; body.value = ''; $('#e-room').value = ROOMS[0].id;
+    $('#e-prev').innerHTML = '';
+  };
+  $('#e-new').onclick = () => { resetForm(); msg(''); };
+
+  const renderList = () => {
+    $('#e-list').innerHTML = current.slice().sort(byNewest).map(p => {
+      const r = roomById(p.room);
+      return `<li><span>${esc(p.title)} <span class="count">· ${esc(r ? r.name : '')}</span></span>
+        <span class="row">
+          <button class="btn" type="button" data-edit="${esc(p.id)}">Edit</button>
+          <button class="btn" type="button" data-del="${esc(p.id)}">Delete</button>
+        </span></li>`;
+    }).join('') || '<li class="empty">No fragments yet.</li>';
+  };
+
+  $('#e-list').addEventListener('click', async e => {
+    const ed = e.target.closest('[data-edit]');
+    const dl = e.target.closest('[data-del]');
+    if(ed){
+      const p = current.find(x => x.id === ed.dataset.edit);
+      if(!p) return;
+      editingId = p.id;
+      $('#e-title').value = p.title;
+      $('#e-room').value = p.room;
+      body.value = p.body;
+      $('#e-prev').innerHTML = render(p.body);
+      msg('Editing an existing fragment. Publish to save the changes.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if(dl){
+      if(!confirm('Remove this fragment from the archive?')) return;
+      try{
+        current = await changePosts(auth, l => l.filter(p => p.id !== dl.dataset.del), 'Remove fragment');
+        posts = current;
+        if(editingId === dl.dataset.del) resetForm();
+        renderList();
+        msg('Fragment removed.');
+      }catch(err){ msg(err.message, true); }
+    }
+  });
+
+  $('#e-publish').onclick = async () => {
+    const title = $('#e-title').value.trim();
+    const room = $('#e-room').value;
+    const text = body.value;
+    if(!title || !text.trim()){ msg('Give the fragment a title and some text first.', true); return; }
+    msg('Publishing...');
+    const now = Date.now();
+    const wasEditing = editingId;
+    try{
+      current = await changePosts(auth, list => {
+        if(wasEditing){
+          const i = list.findIndex(p => p.id === wasEditing);
+          if(i > -1){ list[i] = { ...list[i], title, room, body: text, updated: now }; return list; }
+        }
+        list.push({ id: slug(title) + '-' + now.toString(36).slice(-4), title, room, body: text, created: now });
+        return list;
+      }, `${wasEditing ? 'Revise' : 'Add'} fragment: ${title}`);
+      posts = current;
+      resetForm();
+      renderList();
+      msg('Published. The live site updates within about a minute.');
+    }catch(err){ msg(err.message, true); }
+  };
+
+  try{
+    current = await readPosts(auth);
+    renderList();
+  }catch(err){
+    msg(err.message, true);
+  }
+}
+
+/* ----- Router ----- */
+function parseHash(){
+  return location.hash.replace(/^#\/?/, '').split('/')
+    .map(s => { try{ return decodeURIComponent(s); }catch{ return s; } })
+    .filter(Boolean);
+}
+
+async function route(){
+  const [page, id] = parseHash();
+  document.body.dataset.page = page || 'home';
+  window.scrollTo({ top: 0, behavior: 'auto' });
+
+  if(page === 'admin'){ await renderAdmin(); return; }
+
+  let html;
+  if(page === 'room') html = roomPage(id);
+  else if(page === 'post') html = postPage(id);
+  else if(page === 'about') html = aboutPage();
+  else html = home();
+
+  app.innerHTML = html;
+  if(!page) bindHome();
+}
+
+/* ----- Start ----- */
+(async function init(){
+  applyTheme(localStorage.getItem('ea_theme') === 'light' ? 'light' : 'dark');
+  $('#themeBtn').addEventListener('click', () =>
+    applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+
+  posts = await loadPosts();
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
